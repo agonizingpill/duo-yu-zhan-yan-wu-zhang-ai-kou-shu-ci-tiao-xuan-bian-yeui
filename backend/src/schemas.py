@@ -48,6 +48,10 @@ class PairIn(BaseModel):
     note: Brief
 
 
+class ReviewIn(BaseModel):
+    note: Brief
+
+
 class EditionIn(BaseModel):
     code: Code
     show_title: Brief

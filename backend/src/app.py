@@ -13,7 +13,7 @@ from src.config import settings
 from src.db import connect, migrate
 from src.middlewares import no_store, trace
 from src.queueing import client
-from src.routes import candidates, catalogue, glossary
+from src.routes import candidates, catalogue, glossary, reviews
 
 log = logging.getLogger("lexicon.app")
 
@@ -32,7 +32,7 @@ async def lifespan(app):
 app = FastAPI(title="浮桥口述词页", lifespan=lifespan)
 app.middleware("http")(trace)
 app.middleware("http")(no_store)
-for router in (auth, catalogue.router, candidates.router, glossary.router):
+for router in (auth, catalogue.router, candidates.router, glossary.router, reviews.router):
     app.include_router(router)
 
 

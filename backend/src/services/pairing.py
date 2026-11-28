@@ -1,5 +1,6 @@
 from src.audit import record
 from src.errors import conflict
+from src.services import reviews
 from src.services.catalogue import term
 from src.services.rights import hold_licenses, objection
 
@@ -45,6 +46,8 @@ def approve(db, form, actor):
         VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
         (form.origin_code, form.target_code, target["language"], form.scan_id, form.note, actor),
     ).fetchone()
+    reviews.requeue_on_approve(db, pair_id=row["id"], language=target["language"],
+                               superseded_id=previous["id"] if previous else None, actor=actor)
     record(db, actor, "approve_pair", form.origin_code,
            new_pair=row["id"], superseded=previous["id"] if previous else None)
     return db.execute(ACTIVE_PAIRS + " WHERE p.id=%s", (row["id"],)).fetchone()

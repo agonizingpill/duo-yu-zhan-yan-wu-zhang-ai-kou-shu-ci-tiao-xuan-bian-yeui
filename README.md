@@ -32,6 +32,10 @@
 
 待运算扫描先写 PostgreSQL，Redis 唤醒 worker 并维护健康心跳。worker 获取行锁后在同一事务写入所有结果与扫描状态。Redis 通知中断时，worker 仍定期查询待计算扫描。
 
+## 复核派单
+
+复核人手有限，已签审的映射在「映射批注」页排队等待复核。许可审核角色领取时，系统优先派眼下没人复核的语种；同语种对照最近算完的候选扫描，现用译词未进前五的先派，其余按扫描前两名分差从小到大派。同一条映射的在手任务同时只能由一人领取，两人同时领取时各得一条、互不重复。换译签审后旧映射的复核任务作废，新映射重新排队。复核在 30 分钟时限内交回即结单；超时由 worker 或下一次操作收回重派，晚到的复核意见仍留存记录，但不能替重新派出的任务结单。
+
 ## 使用
 
 ```sh
@@ -49,7 +53,7 @@ docker compose exec -T backend python -m scripts.seed_demo
 | Web 后端 | Python 3.12、FastAPI、JWT、psycopg | 权限、审签、词单与 CSV |
 | 算法 | scikit-learn、NumPy | 稀疏 TF-IDF、SVD 和归一化相似度 |
 | 后台 | Redis、Python worker | 扫描唤醒和后台健康检查 |
-| 数据库 | PostgreSQL 16 | 许可、映射、扫描、词单快照与审签账 |
+| 数据库 | PostgreSQL 16 | 许可、映射、扫描、复核任务、词单快照与审签账 |
 
 `backend/src/services` 是编目、候选、映射、授权检查、发布、导出逻辑，`backend/src/routes` 是各模块接口。SQL 表结构在 `backend/migrations`，seed 在 `backend/scripts`。前端 `frontend/src/pages` 含四个业务页面，`components` 含共用的状态标记、台词行及反馈。Redis、PostgreSQL 和后端共享产物使用三个独立卷。
 
